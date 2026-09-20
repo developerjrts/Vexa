@@ -10,7 +10,9 @@ import conversationModel from "../models/conversation.model.js";
 export const getUser = async(req: Request, res: Response) => {
     try {
 
-        const user = req.user;
+        const userId = req.user._id;
+
+        const user = await userModel.findById(userId).select("+isDeleted")
 
         res.status(200).json({
             status: true,
@@ -308,9 +310,11 @@ export const cancelAccountDeletion = async(req:Request, res:Response) => {
         user.deletionScheduledAt = null;
         user.deletionRequestedAt = null;
 
+        await user.save()
+
         res.status(200).json({
             message: "Account deletion cancelled successfully",
-            status: false
+            status: true
         })
 
     } catch (error) {
